@@ -7,29 +7,27 @@ function App() {
   const [participants, setParticipants] = useState([]);
   const [message, setMessage] = useState("");
 
-  const handleRegister = () => {
-    if (name === "" || email === "") {
-      setMessage("Please fill all fields");
-      return;
-    }
+  const registerParticipant = (e) => {
+    e.preventDefault();
 
     const duplicate = participants.find(
-      (person) => person.email === email
+      (p) => p.email.toLowerCase() === email.toLowerCase()
     );
 
     if (duplicate) {
-      setMessage("Participant already registered!");
+      setMessage("❌ Participant already registered!");
       return;
     }
 
     const newParticipant = {
+      id: Date.now(),
       name,
       email,
     };
 
     setParticipants([...participants, newParticipant]);
 
-    setMessage("Registration Successful!");
+    setMessage(`✅ Registration Confirmed for ${name}`);
 
     setName("");
     setEmail("");
@@ -37,41 +35,63 @@ function App() {
 
   return (
     <div className="container">
-      <h1>Workshop Registration</h1>
+      <h1>🎓 Workshop Registration Portal</h1>
 
-      <input
-        type="text"
-        placeholder="Enter Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+      <div className="card">
+        <h2>Register Here</h2>
 
-      <input
-        type="email"
-        placeholder="Enter Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
+        <form onSubmit={registerParticipant}>
+          <input
+            type="text"
+            placeholder="Participant Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
 
-      <button onClick={handleRegister}>
-        Register
-      </button>
+          <input
+            type="email"
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
 
-      <h3>{message}</h3>
+          <button type="submit">
+            Register Now
+          </button>
+        </form>
 
-      <h2>Participant List</h2>
+        {message && <p className="message">{message}</p>}
+      </div>
 
-      {participants.length === 0 ? (
-        <p>No Participants</p>
-      ) : (
-        <ul>
-          {participants.map((person, index) => (
-            <li key={index}>
-              {person.name} - {person.email}
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="list-card">
+        <h2>Registered Participants</h2>
+
+        {participants.length === 0 ? (
+          <p>No registrations yet.</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>S.No</th>
+                <th>Name</th>
+                <th>Email</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {participants.map((p, index) => (
+                <tr key={p.id}>
+                  <td>{index + 1}</td>
+                  <td>{p.name}</td>
+                  <td>{p.email}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 }
